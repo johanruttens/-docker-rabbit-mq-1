@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: rabbitmq-simple
+    hostname: rabbitmq-simple
+    restart: unless-stopped
+
+    ports:
+      # AMQP protocol port (for applications to connect)
+      - "5672:5672"
+      # Management UI port
+      - "15672:15672"
+
+    environment:
+      # Default credentials (change in production!)
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin123
+
+      # Virtual host
+      RABBITMQ_DEFAULT_VHOST: /
+
+      # Enable management plugin
+      RABBITMQ_MANAGEMENT_ALLOW_WEB_ACCESS: "true"
+
+    volumes:
+      # Persist RabbitMQ data
+      - rabbitmq_data:/var/lib/rabbitmq
+
+      # Custom configuration
+      - ./config/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+
+      # Definitions (exchanges, queues, bindings)
+      - ./config/definitions.json:/etc/rabbitmq/definitions.json:ro
+
+    networks:
+      - rabbitmq-network
+
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+volumes:
+  rabbitmq_data:
+    driver: local
+
+networks:
+  rabbitmq-network:
+    driver: bridge

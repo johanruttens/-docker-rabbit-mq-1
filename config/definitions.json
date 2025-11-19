@@ -1,0 +1,80 @@
+{
+  "rabbit_version": "3.12.0",
+  "rabbitmq_version": "3.12.0",
+  "product_name": "RabbitMQ",
+  "product_version": "3.12.0",
+
+  "users": [
+    {
+      "name": "admin",
+      "password_hash": "HKtAKKPG5bwUDPvLSADUif7XwY557UZRvTq3pHzo/73bIXuo",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ["administrator"]
+    }
+  ],
+
+  "vhosts": [
+    {
+      "name": "/"
+    }
+  ],
+
+  "permissions": [
+    {
+      "user": "admin",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+
+  "topic_permissions": [],
+
+  "parameters": [],
+
+  "global_parameters": [
+    {
+      "name": "internal_cluster_id",
+      "value": "rabbitmq-cluster-simple-1"
+    }
+  ],
+
+  "policies": [],
+
+  "queues": [
+    {
+      "name": "SimpleQueue-1",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-message-ttl": 86400000,
+        "x-max-length": 10000
+      }
+    }
+  ],
+
+  "exchanges": [
+    {
+      "name": "SimpleExchange-1",
+      "vhost": "/",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+
+  "bindings": [
+    {
+      "source": "SimpleExchange-1",
+      "vhost": "/",
+      "destination": "SimpleQueue-1",
+      "destination_type": "queue",
+      "routing_key": "simple.routing.key",
+      "arguments": {}
+    }
+  ]
+}
